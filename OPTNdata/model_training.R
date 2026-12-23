@@ -28,39 +28,3 @@ kidpan_death_model <- coxph(Surv(elapse_dial_time, event_time, death) ~ age_dial
 
 saveRDS(kidpan_death_model, "OTPNdata/kidpan_death_model.rds")
 
-## evaluate truncation times
-times <- kidpan_training2$event_time
-entry <- kidpan_training2$elapse_dial_time
-event <- kidpan_training2$death
-
-covariates <- model.matrix(kidpan_death_model)
-covariates[, 1] <- (covariates[, 1] - mean(covariates[, 1])) / sd(covariates[, 1])
-
-library(glmnet)
-
-Z1 <- covariates[, 1:5]
-
-fit_S_D <- survfit(Surv(times - entry, 1 - event) ~ 1)
-
-S_D_summary <- summary(fit_S_D)
-S_D_func <- stepfun(x = S_D_summary$time, y = c(1, S_D_summary$surv))
-
-nint <- 500
-L2 <- seq(min(entry), max(entry) + 1e-4, length.out = nint + 1)
-Lint <- (L2[nint + 1] - L2[1]) / nint
-## mid points of the intervals
-L1 <- L2[1:nint] + 0.5 * diff(L2)
-nL <- length(L1)
-
-Ti_L1j <- outer(times, L1, function(x, y) x - y)
-S_D_Ti_L1j <- matrix(S_D_func(Ti_L1j), ncol = nL)
-
-S_D_Ti_Li <- S_D_func(times - entry)
-S_D_Ti_Li <- pmax(S_D_Ti_Li, 0.05)
-tau <- max(times) + 0.1
-rentry <- (tau - entry)[event == 1]
-rtimes <- (tau - times)[event == 1]
-
-L_wts <- 1 / S_D_Ti_Li[event == 1]
-fit_L <- coxph(Surv(time = rtimes, time2 = rentry, event = rep(1, sum(event))) ~ Z1[event == 1,],
-               weights = L_wts)
