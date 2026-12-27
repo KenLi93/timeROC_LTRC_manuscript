@@ -47,8 +47,7 @@ GenerateData <- function(n, t_scenario, l_scenario, Lmax, rank.sim = FALSE) {
   make_data <- function(N) {
     St <- runif(N)
     Sl <- runif(N)
-    
-    Lmax <- 5
+
     Z <- cbind(runif(N, -1, 1), runif(N, -1, 1))
     
     expit <- function(x) {exp(x) / (1 + exp(x))}

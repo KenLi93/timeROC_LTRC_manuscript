@@ -519,7 +519,7 @@ roc_ipw_ltrc_a2_v2 <- function(out_times, times, marker, event, entry,
 
 
 
-roc_linp_ltrc_a1 <- function(out_times, times, marker, event, entry, trim = T, trim_lb = 0.05,
+roc_linp_ltrc_a1 <- function(out_times, times, marker, event, entry, trim = T, trim_lb = 0.001,
                            n_marker = 1000, cc = 1, gamm = 0.25) {
   marker_seq <- make_marker_seq(marker, n_marker)
   
